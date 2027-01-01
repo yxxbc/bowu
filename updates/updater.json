@@ -6,8 +6,7 @@
     "type": "github",
     "owner": "yxxbc",
     "repo": "bowu",
-    "tag_prefix": "v",
-    "token_env": "GITHUB_TOKEN"
+    "tag_prefix": "v"
   },
   "asset_rules": [
     { "os": "linux", "arch": "arm64", "match": "bowu-{version}-linux-arm64.tar.gz", "format": "tar.gz" },
