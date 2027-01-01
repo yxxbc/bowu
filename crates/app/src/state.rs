@@ -264,6 +264,8 @@ pub enum Msg {
     Unpacked { id: u64, made: Vec<PathBuf>, errors: Vec<String>, locked: Vec<PathBuf>, here: bool, wrong: bool },
     Packed(u64, Result<Option<PathBuf>, String>),
     Info(PathBuf, Vec<(&'static str, String)>),
+    /// 检查更新的结果，或失败的原因。
+    Updated(Result<String, String>),
     Sum((u64, u64), Arc<AtomicBool>),
     Plugged,
     Opened(u64, String, Result<Loc, Failed>, Goes),
@@ -1702,6 +1704,8 @@ impl App {
 
     pub fn properties(&mut self, entries: Vec<Entry>) { let trash = self.tab().loc == Loc::Trash; self.show_properties(entries, trash); }
     /// Of a place in the sidebar, whatever is on screen.
+    pub fn check_update(&mut self) { self.spawn(|| Some(Msg::Updated(crate::update::apply()))); }
+
     pub fn place_properties(&mut self, p: PathBuf) { self.spawn(move || Some(Entry::read(p).map_or_else(|e| Msg::Error(tr("Couldn't read properties", "读取属性失败").into(), e.to_string()), Msg::Properties))); }
     fn show_properties(&mut self, entries: Vec<Entry>, trash: bool) {
         let stop = Arc::<AtomicBool>::default();
@@ -2151,6 +2155,8 @@ impl App {
             // Files waiting for a program stay.
             m @ Msg::Error(..) if matches!(self.dialog, Some(Dialog::OpenWith { .. })) => self.unsaid.push_back(m),
             Msg::Error(t, b) => self.fail(&t, b),
+            Msg::Updated(Ok(m)) => self.fail(tr("Updates", "检查更新"), m),
+            Msg::Updated(Err(e)) => self.fail(tr("Couldn't update", "检查更新失败"), e),
             Msg::Choose(mime, v) => self.choose_app(mime, v),
             Msg::Known => self.ui.over_anew(),
             m @ Msg::Landed { .. } if self.dialog.is_some() => self.unsaid.push_back(m),
@@ -2270,7 +2276,7 @@ pub(crate) fn brief(errors: Vec<String>) -> String {
     s.join("\n")
 }
 
-pub const REPO: &str = "https://github.com/Shorin-Linux/bowu";
+pub const REPO: &str = "https://github.com/yxxbc/bowu";
 
 pub fn same_disk(files: &[PathBuf], dir: &Path) -> bool {
     use std::os::unix::fs::MetadataExt;

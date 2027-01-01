@@ -5,6 +5,7 @@ members = ["crates/core", "crates/app"]
 [workspace.package]
 version = "0.1.1"
 edition = "2024"
+repository = "https://github.com/yxxbc/bowu"
 
 # The toolkit. Both lines name the same place and commit.
 [workspace.dependencies]

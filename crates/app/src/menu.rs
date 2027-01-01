@@ -18,7 +18,7 @@ use crate::state::{App, Dialog, Goes, Loc};
 #[derive(Clone, Debug)]
 pub enum Cmd {
     Open, OpenTabs, OpenWindow, OpenWith(Program), OtherApp, Cut, Copy, Paste(PathBuf), PasteLink(PathBuf), PasteImage(PathBuf), Link, Duplicate, Launch, ShowIn, Rename, Trash, Delete, Restore, EmptyTrash,
-    NewDir, NewFile(Option<PathBuf>), Properties, DirProperties, SelectAll, Invert, SelectBy, Undo, Redo, Reload, Hidden, View(View), Shortcuts, About, Sort(SortBy), Reverse, /** Whether this folder has an order of its own. */ OwnOrder(PathBuf), Zoom(isize),
+    NewDir, NewFile(Option<PathBuf>), Properties, DirProperties, SelectAll, Invert, SelectBy, Undo, Redo, Reload, Hidden, View(View), Shortcuts, About, CheckUpdate, Sort(SortBy), Reverse, /** Whether this folder has an order of its own. */ OwnOrder(PathBuf), Zoom(isize),
     Extract(bool), Archive, Bookmark(PathBuf), Unbookmark(String), NameBookmark(String, String), Show(String), Tool(Tool), Compress(u8), Gif(usize), Upscale(usize), Custom(custom::Action), Actions, Place(Target, Goes), /** The whole drive if the last one is set. */ Eject(Place, bool), PlaceProperties(PathBuf), NewTab, NewWindow, /** Which files a chooser shows. */ Filter(usize), /** An answer to one of its questions. */ Option(usize, usize),
 }
 
@@ -224,6 +224,7 @@ pub fn main(s: &App) -> Vec<Item> {
         item(tr("Custom actions…", "自定义动作…"), "system-run-symbolic", "", Cmd::Actions),
         Item::Line,
         item(tr("Keyboard shortcuts", "快捷键"), "input-keyboard-symbolic", "F1", Cmd::Shortcuts),
+        item(tr("Check for updates…", "检查更新…"), "software-update-available-symbolic", "", Cmd::CheckUpdate),
         item(tr("About bowu", "关于博物"), "help-about-symbolic", "", Cmd::About),
     ]
 }
@@ -290,6 +291,7 @@ fn act(s: &mut App, c: Cmd, tx: &mut Tx) {
         Cmd::View(v) => s.set_view(v),
         Cmd::Shortcuts => s.dialog = Some(Dialog::Shortcuts),
         Cmd::About => s.dialog = Some(Dialog::About),
+        Cmd::CheckUpdate => s.check_update(),
         Cmd::Sort(b) => { let o = s.order(); s.set_order((b, o.1)); }
         Cmd::Reverse => { let o = s.order(); s.set_order((o.0, !o.1)); }
         Cmd::OwnOrder(d) => { let o = s.orders.of(&d).is_none().then(|| s.order_in(&d)); s.keep_order(&d, o); }

@@ -4,6 +4,8 @@
 
 # 博物
 
+> 本仓库：<https://github.com/yxxbc/bowu>（移植与 GXDE 适配）。上游：[Shorin-Linux/bowu](https://github.com/Shorin-Linux/bowu)，原作者 SHORiN-KiWATA，许可证 [MIT](LICENSE) 不变。
+
 由 Rust 编写的文件管理器，极速，秒开，支持作为 portal 的文件选择器后端。
 
 ![分栏视图](data/screenshots/columns.webp)
@@ -57,6 +59,16 @@ place=~/.config
 只写一行空的 `place=` 表示都不显示。
 
 从博物启动 exe 和 AppImage 时，如果已有缩略图，博物会在 `~/.local/share/applications/` 写入 `bowu-*.desktop`，供桌面显示程序自己的图标，菜单里不会出现。程序删除后，对应的文件会在下次写入时清理。网络位置和移动设备上的程序不写入。
+
+## GXDE 适配
+
+- 文件列表把非 UTF-8 字节和控制字符显示为 `\xNN`，不显示乱码。
+- `data/icons` 里的图标会安装到 `hicolor`、`gxde`、`gxde-dark`、`deepin` 主题（`apps/bowu.png`），供 GXDE 的启动器、dock 显示博物图标。
+- GTK 主题名、图标主题名、字体直接跟随 GXDE 的 `gsettings`（`gtk-theme`、`icon-theme`、`font-name`）和 `~/.config/gtk-3.0/settings.ini`。
+
+## 自动更新（wmlUpdate）
+
+「检查更新…」菜单项通过 [wmlUpdate](https://github.com/yxxbc/wmlUpdate) 的 sidecar CLI `wml-update` 检查并安装新版本。配置文件是仓库里的 `updates/updater.json`，安装到 `/usr/share/bowu/updater.json` 或 `~/.config/bowu/updater.json`，也可以用 `WML_UPDATE_CONFIG` 指定；`WML_UPDATE` 指定 `wml-update` 可执行文件。没有安装 `wml-update` 时，菜单会提示去哪获取。
 
 ## 许可证
 

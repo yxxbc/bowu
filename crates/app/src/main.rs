@@ -20,6 +20,7 @@ mod preview;
 mod quick;
 mod request;
 mod state;
+mod update;
 mod view;
 
 use qingqi::fade;

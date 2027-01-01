@@ -16,6 +16,31 @@ pub struct Entry {
     pub mime: &'static str,
 }
 
+/// A name as it can be shown on screen: UTF-8 as it is, but control characters and
+/// bytes that aren't UTF-8 written out as `\xNN`.
+pub fn shown(bytes: &[u8]) -> String {
+    let mut out = String::with_capacity(bytes.len());
+    let mut rest = bytes;
+    let push = |out: &mut String, s: &str| {
+        for c in s.chars() {
+            if c.is_control() { out.push_str(&format!("\\x{:02X}", c as u32)); } else { out.push(c); }
+        }
+    };
+    while !rest.is_empty() {
+        match std::str::from_utf8(rest) {
+            Ok(s) => { push(&mut out, s); break; }
+            Err(e) => {
+                let good = e.valid_up_to();
+                if good > 0 { push(&mut out, std::str::from_utf8(&rest[..good]).unwrap()); }
+                let bad = e.error_len().unwrap_or(rest.len() - good);
+                for b in &rest[good..good + bad] { out.push_str(&format!("\\x{b:02X}")); }
+                rest = &rest[good + bad..];
+            }
+        }
+    }
+    out
+}
+
 impl Entry {
     pub fn hidden(&self) -> bool { self.name.starts_with('.') || self.name.ends_with('~') }
 
@@ -25,8 +50,10 @@ impl Entry {
         let is_link = own.file_type().is_symlink();
         // A link to a folder opens as one; a broken link still shows up as a file.
         let (m, real) = if is_link { follow(&path).unwrap_or((own, None)) } else { (own, None) };
-        let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy().into_owned();
-        let mime = if m.is_dir() { "inode/directory" } else { crate::mime::of_file(&path, &name, real.as_deref(), &m) };
+        use std::os::unix::ffi::OsStrExt;
+        let raw = path.file_name().unwrap_or(path.as_os_str());
+        let name = shown(raw.as_bytes());
+        let mime = if m.is_dir() { "inode/directory" } else { crate::mime::of_file(&path, &raw.to_string_lossy(), real.as_deref(), &m) };
         Ok(Entry { is_dir: m.is_dir(), is_link, far: crate::remote::is_remote(real.as_deref().unwrap_or(&path)), size: m.len(), modified: m.modified().ok(), mode: m.permissions().mode(), mime, name, path })
     }
 }

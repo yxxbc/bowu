@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "app_id": "io.github.yxxbc.bowu",
+  "channel": "stable",
+  "source": {
+    "type": "github",
+    "owner": "yxxbc",
+    "repo": "bowu",
+    "tag_prefix": "v",
+    "token_env": "GITHUB_TOKEN"
+  },
+  "asset_rules": [
+    { "os": "linux", "arch": "arm64", "match": "bowu-{version}-linux-arm64.tar.gz", "format": "tar.gz" },
+    { "os": "linux", "arch": "amd64", "match": "bowu-{version}-linux-amd64.tar.gz", "format": "tar.gz" }
+  ],
+  "install": {
+    "type": "file",
+    "path": "/usr/bin/bowu",
+    "file_mode": "0755"
+  }
+}
